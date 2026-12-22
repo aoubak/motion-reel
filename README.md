@@ -14,7 +14,7 @@ Claude works in a fixed order and stops for you at the important points:
 7. **Render**: MP4 1080x1920, 30 fps, with and without audio.
 
 The full method is explained in the article
-[Sidee baan muuqaallada motion-ka ugu sameeyaa Claude?](https://aoubak.com/blog)
+[Sidee baan muuqaallada motion-ka ugu sameeyaa Claude?](https://aoubak.com/blog/motion-video-claude)
 (Somali).
 
 ## Install (Claude Code)
