@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -82,6 +82,32 @@ test('CLI exits 1 with a clear message on pure silence', () => {
     const res = spawnSync(process.execPath, [script, file], { encoding: 'utf8' });
     assert.equal(res.status, 1);
     assert.match(res.stderr, /no speech/i);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('CLI falls back to the Remotion CLI ffmpeg when ffmpeg is not on PATH', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'remotion project '));
+  try {
+    const cli = join(dir, 'node_modules', '@remotion', 'cli');
+    mkdirSync(cli, { recursive: true });
+    writeFileSync(join(cli, 'package.json'), JSON.stringify({ name: '@remotion/cli', bin: { remotion: 'remotion-cli.js' } }));
+    writeFileSync(
+      join(cli, 'remotion-cli.js'),
+      "if (process.argv[2] !== 'ffmpeg') process.exit(2);\n" +
+        "process.stderr.write('  Duration: 00:00:03.00, bitrate: 1 kb/s\\n[silencedetect @ 1] silence_start: 1\\n[silencedetect @ 1] silence_end: 1.5 | silence_duration: 0.5\\n');\n",
+    );
+    const audio = join(dir, 'voice.wav');
+    writeFileSync(audio, 'not really audio; the fake ffmpeg ignores it');
+    const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => k.toUpperCase() !== 'PATH'));
+    env.PATH = dirname(process.execPath);
+    const res = spawnSync(process.execPath, [script, audio], { encoding: 'utf8', cwd: dir, env });
+    assert.equal(res.status, 0, res.stderr);
+    assert.deepEqual(JSON.parse(res.stdout).segments, [
+      { start: 0, end: 1 },
+      { start: 1.5, end: 3 },
+    ]);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

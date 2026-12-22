@@ -41,7 +41,7 @@ Look for a `package.json` that lists `remotion` in the current folder.
 ## 3. A way to measure audio
 
 `scripts/detect-pauses.mjs` needs ffmpeg. It uses `ffmpeg` if it is installed,
-otherwise `npx remotion ffmpeg` from the Remotion project, so inside a Remotion
+otherwise the ffmpeg that comes with the Remotion project, so inside a Remotion
 project nothing extra is needed. Check with:
 
 ```bash

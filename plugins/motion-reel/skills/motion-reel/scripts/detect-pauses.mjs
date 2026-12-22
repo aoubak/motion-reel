@@ -7,9 +7,11 @@
 //   --min    shortest pause in seconds that counts (default 0.25)
 //
 // Uses `ffmpeg` on PATH; inside a Remotion project it falls back to
-// `npx remotion ffmpeg`. Never guesses: if it cannot measure, it exits 1.
+// the Remotion CLI's own ffmpeg (`remotion ffmpeg`). Never guesses: if it cannot measure, it exits 1.
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const round = (n) => Math.round(n * 100) / 100;
@@ -46,11 +48,25 @@ export function parseSilencedetect(stderr, duration) {
   return segments;
 }
 
+/** Path of the Remotion CLI script in the current project, or null. */
+function findRemotionCli(cwd) {
+  try {
+    const require = createRequire(join(cwd, 'package.json'));
+    const pkgPath = require.resolve('@remotion/cli/package.json');
+    const { bin } = JSON.parse(readFileSync(pkgPath, 'utf8'));
+    const rel = typeof bin === 'string' ? bin : bin?.remotion;
+    return rel ? join(dirname(pkgPath), rel) : null;
+  } catch {
+    return null;
+  }
+}
+
 function runFfmpeg(args) {
-  const tries = [
-    ['ffmpeg', args],
-    ['npx', ['--no-install', 'remotion', 'ffmpeg', ...args]],
-  ];
+  const tries = [['ffmpeg', args]];
+  // Remotion ships ffmpeg: `remotion ffmpeg ...`. Run its CLI file with node
+  // directly (no shell), so it works on Windows and with spaces in paths.
+  const cli = findRemotionCli(process.cwd());
+  if (cli) tries.push([process.execPath, [cli, 'ffmpeg', ...args]]);
   for (const [cmd, a] of tries) {
     const res = spawnSync(cmd, a, { encoding: 'utf8', shell: false, windowsHide: true });
     if (!res.error) return res;
