@@ -1,0 +1,14 @@
+{
+  "name": "motion-reel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Claude Code plugin: make vertical motion reels from your voice-over, storyboard first.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}
