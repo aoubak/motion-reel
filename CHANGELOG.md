@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-22)
 
 - First version of the `motion-reel` skill: setup check, rules template, timing
   measured from the voice-over (`scripts/detect-pauses.mjs`), storyboard with
