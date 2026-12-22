@@ -1,0 +1,13 @@
+{
+  "name": "motion-reel",
+  "version": "0.1.0",
+  "description": "Make vertical motion reels (1080x1920, 30 fps) from your own voice-over: setup check, your rules, timing measured from the audio, a storyboard you approve first, Remotion animation where each movement starts on a spoken word, then an MP4.",
+  "author": {
+    "name": "AOUBAK",
+    "url": "https://aoubak.com"
+  },
+  "homepage": "https://aoubak.com",
+  "repository": "https://github.com/aoubak/motion-reel",
+  "license": "MIT",
+  "keywords": ["remotion", "video", "reels", "tiktok", "motion-graphics", "storyboard", "somali"]
+}

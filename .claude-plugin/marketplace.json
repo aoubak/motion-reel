@@ -1,0 +1,16 @@
+{
+  "name": "aoubak",
+  "description": "Claude Code plugins by AOUBAK.",
+  "owner": {
+    "name": "AOUBAK",
+    "url": "https://aoubak.com"
+  },
+  "plugins": [
+    {
+      "name": "motion-reel",
+      "source": "./plugins/motion-reel",
+      "description": "Make vertical motion reels from your own voice-over: timing measured from the audio, storyboard first, Remotion animation on the spoken word, MP4 out.",
+      "version": "0.1.0"
+    }
+  ]
+}
